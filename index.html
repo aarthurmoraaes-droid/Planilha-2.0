@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title>Planilha Elétrica NBR5410</title>
+
+<style>
+body{
+font-family:Arial;
+background:#111;
+color:white;
+text-align:center;
+}
+
+h1{
+color:yellow;
+}
+
+table{
+width:95%;
+margin:auto;
+border-collapse:collapse;
+margin-top:20px;
+}
+
+th,td{
+border:1px solid #555;
+padding:8px;
+}
+
+th{
+background:red;
+}
+
+input{
+width:80px;
+}
+
+button{
+background:yellow;
+border:none;
+padding:6px 10px;
+font-weight:bold;
+cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>PLANILHA ELÉTRICA - NBR5410</h1>
+
+<h2>PLANILHA DE ILUMINAÇÃO</h2>
+
+<button onclick="addLinhaLuz()">Adicionar Cômodo</button>
+
+<table id="luz">
+<tr>
+<th>Cômodo</th>
+<th>Área m²</th>
+<th>Lâmpadas</th>
+<th>Carga (VA)</th>
+<th>Disjuntor</th>
+<th>Cabo (m)</th>
+<th>Excluir</th>
+</tr>
+</table>
+
+
+<h2>PLANILHA DE TOMADAS</h2>
+
+<button onclick="addLinhaTomada()">Adicionar Cômodo</button>
+
+<table id="tomada">
+<tr>
+<th>Cômodo</th>
+<th>Área m²</th>
+<th>TUG</th>
+<th>TUE</th>
+<th>Carga (VA)</th>
+<th>Disjuntor</th>
+<th>Cabo (m)</th>
+<th>Excluir</th>
+</tr>
+</table>
+
+
+<script>
+
+function calcularLuz(row){
+
+let area = row.querySelector(".area").value
+
+let lampadas = Math.ceil(area/6)
+
+let carga = lampadas*100
+
+let disjuntor="10A"
+
+if(carga>600) disjuntor="16A"
+if(carga>1200) disjuntor="20A"
+
+let cabo = lampadas*5
+
+row.querySelector(".lamp").innerHTML=lampadas
+row.querySelector(".carga").innerHTML=carga
+row.querySelector(".disj").innerHTML=disjuntor
+row.querySelector(".cabo").innerHTML=cabo
+
+}
+
+function calcularTomada(row){
+
+let area = row.querySelector(".area").value
+
+let tug = Math.ceil(area/5)
+
+let tue = row.querySelector(".tueInput").value
+
+let carga = (tug*100)+(tue*600)
+
+let disj="16A"
+
+if(carga>2000) disj="20A"
+if(carga>3000) disj="25A"
+
+let cabo = (tug+tue)*6
+
+row.querySelector(".tug").innerHTML=tug
+row.querySelector(".carga").innerHTML=carga
+row.querySelector(".disj").innerHTML=disj
+row.querySelector(".cabo").innerHTML=cabo
+
+}
+
+function addLinhaLuz(){
+
+let tabela=document.getElementById("luz")
+
+let row=tabela.insertRow()
+
+row.innerHTML=`
+<td><input></td>
+<td><input class="area" oninput="calcularLuz(this.parentNode.parentNode)"></td>
+<td class="lamp"></td>
+<td class="carga"></td>
+<td class="disj"></td>
+<td class="cabo"></td>
+<td><button onclick="this.parentNode.parentNode.remove()">X</button></td>
+`
+
+}
+
+function addLinhaTomada(){
+
+let tabela=document.getElementById("tomada")
+
+let row=tabela.insertRow()
+
+row.innerHTML=`
+<td><input></td>
+<td><input class="area" oninput="calcularTomada(this.parentNode.parentNode)"></td>
+<td class="tug"></td>
+<td><input class="tueInput" value="0" oninput="calcularTomada(this.parentNode.parentNode)"></td>
+<td class="carga"></td>
+<td class="disj"></td>
+<td class="cabo"></td>
+<td><button onclick="this.parentNode.parentNode.remove()">X</button></td>
+`
+
+}
+
+</script>
+
+</body>
+</html>
